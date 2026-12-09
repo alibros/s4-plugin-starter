@@ -15,3 +15,7 @@ Thanks to oneslywriter for discovering, documenting and sharing the S-4 USER plu
 ## Test tools
 
 Pure Data/libpd and jsonschema are optional desktop dependencies. The documented setup obtains them from upstream. [Pure Data license](https://github.com/pure-data/pure-data/blob/0.56-2/LICENSE.txt) · [jsonschema license](https://github.com/python-jsonschema/jsonschema/blob/v4.25.1/COPYING)
+
+## S-4 product imagery
+
+The README hero uses a Torso Electronics product image as its hardware reference. Rights in the underlying product imagery are retained by its rights holders. [Image credit and composition details](docs/images/hero.md)

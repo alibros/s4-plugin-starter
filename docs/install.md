@@ -65,3 +65,7 @@ python3 tools/transfer.py "$S4_VOLUME" --uuid "$S4_UUID" --restore "$S4_BACKUP" 
 ~~~
 
 Treat a plug-in rename or library clean-up as a project migration. Resolve and update every affected USER path while the old bundle and backups are available. Reopen every affected set to check that change on the instrument.
+
+## Disable USER mode
+
+If you can enter USB Mass Storage mode, remove the root file `__torso_experimental_mode__`, eject and restart. The S-4 will start with experimental USER mode off. Restore replaced projects or bundles separately from the backup for that transfer. If USB Mass Storage is unavailable, follow Torso’s recovery guidance. [s4tools removal instructions](https://github.com/oneslywriter/s4tools/blob/36c076fccbc59dc6df4e5dccbdbd5523718930af/plugins/README.md#turning-it-off-and-removing-them) · [Torso Recovery Mode](https://docs.torsoelectronics.com/s4/system-management/recovery-mode/)
