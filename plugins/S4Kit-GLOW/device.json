@@ -1,0 +1,14 @@
+{
+  "name": "GLOW - Soft Clip",
+  "creator": "S-4 USER Plug-in Starter",
+  "description": "Stereo saturation with independent dry mix and a smoothed bypass.",
+  "kind": "effect",
+  "params": [
+    {"label": "Drive", "min": 0, "max": 100, "default": 45, "unit": "pct"},
+    {"label": "Dry", "min": 0, "max": 100, "default": 25, "display": "percent"}
+  ],
+  "actions": [
+    {"label": "Curve", "states": ["Round", "Fold"], "default": 0},
+    {"label": "Bypass", "states": ["Active", "Bypassed"], "default": 0}
+  ]
+}

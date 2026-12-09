@@ -1,0 +1,12 @@
+# Working on S-4 USER plug-ins
+
+Start with [README.md](README.md) and [docs/authoring.md](docs/authoring.md). For a performance, also read [docs/projects.md](docs/projects.md). These instructions are ordinary Markdown for any coding agent. The CLI and test tools work from the repository root.
+
+1. Use the player's musical brief to decide the signal path, the knob ranges and the controls they will touch during a performance. For an insert, plan stereo Dry and a click-free hardware Bypass. For a generator, plan transport, tempo fallback, Stop behavior and note releases.
+2. Start from `python3 -m s4kit new effect <stem>` or `new instrument <stem>`. Edit `plugins/<stem>/device.json`, the audio source and the shader together. Use `projects/<name>.json` for a four-track set. Use the public slot, parameter and action numbers when testing the actual presets.
+3. For an update to an existing plug-in, identify the copy the saved project actually points to. Preserve the stable stem, parameter indices, units and actions. Translate all affected saved values and mappings if the player requested a change to that interface.
+4. Build to a fresh `build/<name>` with `python3 -m s4kit build` and verify the ZIP. For DSP changes, load the packaged patch in `s4kit.host.Engine` and test the requested behavior at normal levels and control extremes. For a project, render a short listening example. For a screen, render the shipped shader. Run the matching checks in [docs/testing.md](docs/testing.md).
+5. Deliver source, release ZIP, knob and action meanings, and any previews or listening examples. Report the checks you actually ran. State when a physical front-panel or timing check is still open. Honor requests to show a preview before copying it to a device.
+6. For an explicitly requested device install, follow [docs/install.md](docs/install.md). Preview the exact changes, verify the mounted volume and keep an off-device rollback archive. Treat any other projects on the storage volume as the player’s files.
+
+Core builds use Python’s standard library. Keep the starter self-contained and keep build outputs in `build/`. The upstream v14 schema is pinned in `reference/`. Keep its notice with it. Credit any borrowed patches, graphics or samples in a release.

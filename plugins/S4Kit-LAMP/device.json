@@ -1,0 +1,20 @@
+{
+  "name": "LAMP - Pluck",
+  "creator": "S-4 USER Plug-in Starter",
+  "description": "MIDI pluck and transport-driven phrases with project clock sync.",
+  "kind": "instrument",
+  "params": [
+    {"label": "Section", "states": ["Call", "Answer", "Anchor"], "default": 0},
+    {"label": "Root", "min": 24, "max": 84, "default": 60, "unit": "MIDI"},
+    {"label": "Tone", "min": 250, "max": 7500, "default": 2200, "unit": "Hz"},
+    {"label": "Decay", "min": 40, "max": 650, "default": 205, "unit": "ms"},
+    {"label": "Attack", "min": 2, "max": 100, "default": 7, "unit": "ms"},
+    {"label": "Level", "min": 0, "max": 100, "default": 50, "unit": "pct"},
+    {"label": "BPM", "min": 24, "max": 284, "default": 108, "unit": "bpm"},
+    {"label": "Beat", "min": 0, "max": 100, "default": 0, "unit": "pct"}
+  ],
+  "actions": [
+    {"label": "Mode", "states": ["Keys", "Auto"], "default": 0},
+    {"label": "Octave", "states": ["Home", "Up"], "default": 0}
+  ]
+}
