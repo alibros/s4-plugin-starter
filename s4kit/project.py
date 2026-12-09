@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Compile sample-free four-track arrangements to the S-4's v14 project format."""
 
 import re

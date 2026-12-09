@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Stereo insert. Parameter receivers are already registered by the builder."""
 
 

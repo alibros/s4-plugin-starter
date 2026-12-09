@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Small desktop libpd host used to exercise the files that actually ship."""
 
 from array import array

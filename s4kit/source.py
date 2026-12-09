@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Load editable USER devices and compile their audio and panel declarations."""
 
 from dataclasses import dataclass

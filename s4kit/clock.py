@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Measure quarter-note WAVE on Beat with a saved integer BPM fallback."""
 
 from .pd import Patch

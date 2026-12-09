@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+
 /* Render one screen from the shipped fragment using macOS OpenGL 3.2. */
 #define GL_SILENCE_DEPRECATION
 #include <OpenGL/OpenGL.h>

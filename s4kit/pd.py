@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Write small, editable vanilla Pd canvases from Python."""
 
 from dataclasses import dataclass

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Preview, apply or restore only the named files of a staged S-4 USER release."""
 import argparse
 import hashlib

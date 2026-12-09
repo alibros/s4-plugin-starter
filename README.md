@@ -55,3 +55,19 @@ For a four-track set, describe the track roles, MIDI channels, scene changes and
 - [Install, swap and roll back](docs/install.md)
 
 The standalone example has been rehearsed with real Pd audio and its shaders rendered on macOS. The physical test checklist covers the remaining checks for each new plug-in and set. [Test procedure and coverage](docs/testing.md)
+
+## License and sharing
+
+Copyright © 2026 S-4 USER Plug-in Starter contributors. The starter's original code, documentation, and examples are licensed under GNU GPL version 3 only (`GPL-3.0-only`). The s4tools project schema is available under MIT. [GPLv3 license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+You can experiment and modify the examples privately. If you distribute a plug-in derived from GPL-covered code, distribute it under GPLv3 and make the matching editable source available to recipients. You can charge for it under the same terms. Independently authored plug-ins can use a license suited to the code and assets they include. [GPLv3 terms, sections 2 and 4–6](LICENSE)
+
+To share a starter release, build it from a clean checkout of the commit you intend to share.
+
+~~~sh
+python3 -m s4kit build --out build/share
+python3 -m s4kit verify build/share/release.zip
+git archive --format=zip --prefix=s4-plugin-starter/ --output=build/share/source.zip HEAD
+~~~
+
+Share `release.zip` and `source.zip` together. The source ZIP contains the editable Pd sources, shaders, project recipes, build scripts and license notices required to rebuild that version. If you adapt a GPL example, keep its notices and identify your changes in the distributed source.

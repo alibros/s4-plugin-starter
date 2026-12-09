@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Run with python3 -m s4kit from the repository root."""
 
 import argparse

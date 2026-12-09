@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Check isolated time, audio and knob changes in a shipped fragment shader."""
 
 import argparse

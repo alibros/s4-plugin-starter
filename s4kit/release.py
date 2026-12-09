@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Build and inspect the USB-shaped tree and its deterministic release ZIP."""
 
 from hashlib import sha256

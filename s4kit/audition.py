@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Render the sample-free USER tracks in a packaged v14 project."""
 
 from array import array

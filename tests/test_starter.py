@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Exercise the compiled starter, optionally including the packaged DSP."""
 
 from array import array

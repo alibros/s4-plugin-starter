@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Build the pinned, multi-instance Pure Data 0.56-2 test library."""
 
 import argparse

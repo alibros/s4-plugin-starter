@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
+
 """Monophonic pluck with envelopes, last-note-priority MIDI and an eighth-note score."""
 
 from s4kit.clock import clock

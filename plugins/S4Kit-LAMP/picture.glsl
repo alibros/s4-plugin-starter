@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+
 uniform vec2 resolution;
 uniform float time, amplitude, energy, param1, param2, param3, param4, param6;
 in vec2 uv;
