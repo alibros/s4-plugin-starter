@@ -2,6 +2,12 @@
 
 Build your own stereo effects, MIDI instruments and generative performances for the Torso S-4. Start with an editable Pure Data patch, a GLSL screen and a native four-track example. Give the same folder to any coding agent that can edit files and run terminal commands.
 
+| GLOW · Stereo soft clip | LAMP · MIDI and generative pluck |
+| --- | --- |
+| ![Two traces bend and brighten as GLOW’s Drive and signal level change](docs/images/glow.webp) | ![LAMP’s amber bars pulse as Decay, Tone and signal level change](docs/images/lamp.webp) |
+
+Both previews use the GLSL shipped with the examples. [Render your own screen](docs/testing.md#screen-previews)
+
 **Thanks to oneslywriter and the s4tools project.** We found the S-4’s experimental USER plug-in workflow through their work. The starter includes their pinned v14 project schema. [s4tools](https://github.com/oneslywriter/s4tools) · [USER format reference](https://github.com/oneslywriter/s4tools/blob/36c076fccbc59dc6df4e5dccbdbd5523718930af/device/user-plugins/README.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 The starter targets **S-4 OS 2.2.0** and v14 projects. It builds vanilla Pure Data and GLSL USER bundles for the experimental loader. The build needs **Python 3.10 or newer** and runs offline. USB transfer and on-instrument testing need an S-4.
