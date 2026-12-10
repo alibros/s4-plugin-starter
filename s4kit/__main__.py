@@ -35,7 +35,7 @@ def main():
     source.add_argument("--plugin", action="append", help="A plug-in source stem. Repeat for a plug-in-only pack.")
     make.add_argument("--out", type=Path, default=Path("build/demo"), help="A new output folder.")
 
-    inspect = commands.add_parser("verify", help="Check a stage folder or release ZIP.")
+    inspect = commands.add_parser("verify", help="Check a plug-in folder, a stage folder or a release ZIP.")
     inspect.add_argument("release", type=Path)
     inspect.add_argument("--schema", action="store_true", help="Validate projects against the pinned v14 schema.")
 

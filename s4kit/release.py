@@ -33,10 +33,14 @@ def read_release(source):
         files[name] = payload
 
     if source.is_dir():
+        bundle_prefix = f"PLUGINS/{source.name}/" if source.suffix == ".torsoplugin" else ""
         for path in sorted(source.rglob("*")):
             require(not path.is_symlink(), f"Symbolic link in stage: {path}.")
             if path.is_file():
-                collect(path.relative_to(source).as_posix(), path.read_bytes())
+                relative = path.relative_to(source)
+                if bundle_prefix and any(part.startswith(".") for part in relative.parts):
+                    continue
+                collect(bundle_prefix + relative.as_posix(), path.read_bytes())
     else:
         with ZipFile(source) as archive:
             for info in archive.infolist():

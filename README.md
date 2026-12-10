@@ -79,12 +79,14 @@ Edit the files in `plugins/GLASS-Clip/`.
 
 Use `new instrument` in place of `new effect` to start from LAMP. To work directly in Pure Data, replace `dsp.py` with an editable `audio.pd` patch. Keep the plug-in folder name stable so saved projects can find it. [Authoring guide](docs/authoring.md)
 
-Build and verify your edited plug-in.
+Build your edited plug-in and check the exact folder you’ll use on the S-4.
 
 ~~~sh
 python3 -m s4kit build --plugin GLASS-Clip --out build/glass-1
-python3 -m s4kit verify build/glass-1/release.zip
+python3 -m s4kit verify build/glass-1/stage/PLUGINS/GLASS-Clip.torsoplugin
 ~~~
+
+Use that `.torsoplugin` folder in the library’s **Test your own plug-in** panel if you have access to it. For manual USB transfer, the build also makes `build/glass-1/release.zip`. Verification accepts the unpacked folder, the whole stage or the ZIP. [USB transfer](docs/install.md)
 
 ## Test and install
 
@@ -111,6 +113,8 @@ git archive --format=zip --prefix=s4-plugin-starter/ --output=build/share/source
 ~~~
 
 Share `release.zip` and `source.zip` together. The source ZIP contains the editable patches, shaders, project recipes, build scripts and notices needed to rebuild that version.
+
+Include the intended slot, the S-4 OS version you tested and what to try first. [Contribution checklist](CONTRIBUTING.md)
 
 ### License
 

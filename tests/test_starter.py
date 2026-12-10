@@ -7,6 +7,7 @@ import json
 import math
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -43,6 +44,17 @@ class StarterTest(unittest.TestCase):
         files.pop("PLUGINS/S4Kit-LAMP.torsoplugin/S4Kit-LAMP.pd")
         with self.assertRaisesRegex(ValueError, "Pd canvas"):
             validate(files)
+
+    def test_verify_unpacked_plugin_folder(self):
+        packaged = bundle(self.stage, GLOW).parent
+        expected = {name: content for name, content in read_release(self.release).items()
+                    if name.startswith(f"PLUGINS/{packaged.name}/")}
+        with TemporaryDirectory(dir=self.root) as folder:
+            unpacked = Path(folder) / packaged.name
+            shutil.copytree(packaged, unpacked)
+            (unpacked / ".DS_Store").write_bytes(b"desktop metadata")
+            self.assertEqual(read_release(unpacked), expected)
+            self.assertEqual(validate(read_release(unpacked)), (1, 0))
 
     def test_scoped_transfer_and_restore(self):
         volume = self.root / "fake-volume"
