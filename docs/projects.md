@@ -1,17 +1,23 @@
 # Build a four-track performance
 
-Use the [SIGNAL CLASS recipe](<../projects/SIGNAL CLASS.json>) as an editable starting point. Each scene describes four tracks. You can leave a track blank with `{}`. Build from a recipe name, without the `.json` suffix.
+Use the [JUNCTION GRID recipe](<../projects/JUNCTION GRID.json>) as an editable starting point. Each scene describes four tracks. You can leave a track blank with `{}`. Build from a recipe name, without the `.json` suffix.
 
 ~~~sh
-python3 -m s4kit build --project "SIGNAL CLASS" --out build/signal-class-1
-python3 -m s4kit verify build/signal-class-1/release.zip
+python3 -m s4kit build --project "JUNCTION GRID" --out build/junction-grid-1
+python3 -m s4kit verify build/junction-grid-1/release.zip
 ~~~
 
-The build includes the native `PROJECTS/SIGNAL CLASS.s4project/project.json` and every USER bundle it selects. The starter project generator creates sample-free v14 projects with instruments in MATERIAL and stereo inserts in COLOR and SPACE. It makes tracks 1–4 listen on MIDI channels 1–4 respectively. [Pinned v14 project schema](../reference/s4project.schema.json)
+The build includes the native `PROJECTS/JUNCTION GRID.s4project/project.json` and every USER bundle it selects. The starter project generator creates sample-free v14 projects with instruments in MATERIAL and stereo inserts in COLOR and SPACE. It makes tracks 1–4 listen on MIDI channels 1–4 respectively. [Pinned v14 project schema](../reference/s4project.schema.json)
+
+## Play the demo
+
+Open **JUNCTION GRID** and press Play. Track 1 runs JunctionSix. Track 2 runs KNOT in Auto through RIME. Both instruments follow the saved quarter-note WAVE at the project tempo. Scene 1 starts with *Lilt*. Try **KickRot** on the second page of JunctionSix or **Fold** on KNOT’s first page. Move **Dry** on RIME to shift between the synth and the tuned strings. Tracks 3 and 4 are available for additional layers.
+
+To change one section, edit the relevant scene in [JUNCTION GRID.json](<../projects/JUNCTION GRID.json>). Each object in the scene array is a track. Omitted controls use the defaults from the corresponding `device.json`. For a new arrangement, copy the recipe under a fresh name and pass that name to `--project`.
 
 ## Recipe
 
-Save a new JSON file under `projects/`. The filename stem becomes the project name. Use the [demo](<../projects/SIGNAL CLASS.json>) for a two-scene example. Here is a minimal four-track template with one live MIDI part and one effect.
+Save a new JSON file under `projects/`. The filename stem becomes the project name. Use the [demo](<../projects/JUNCTION GRID.json>) for the complete eight scenes. Here is a minimal four-track template with one live MIDI part and one effect.
 
 ~~~json
 {
@@ -22,11 +28,11 @@ Save a new JSON file under `projects/`. The filename stem becomes the project na
     [
       {
         "material": {
-          "device": "S4Kit-LAMP",
-          "params": {"Root": 60, "Tone": 2200},
+          "device": "KNOT-Orbit3",
+          "params": {"Root": 60, "Fold": 40},
           "actions": {"Mode": 0}
         },
-        "color": {"device": "S4Kit-GLOW", "params": {"Drive": 54, "Dry": 25}}
+        "color": {"device": "RIME-Harp2", "params": {"Glass": 54, "Dry": 25}}
       },
       {},
       {},
@@ -38,13 +44,13 @@ Save a new JSON file under `projects/`. The filename stem becomes the project na
 
 - `tempo` is the project’s starting BPM. `level_db` and `pan` are the four mixer levels and pans. Pan spans -1 through +1.
 - `device` is the source stem under `plugins/`. `params` takes numbers in the unit you declared. `actions` uses numeric state indices. All omitted controls start from their declared defaults. State lists are zero-based.
-- Use `"clock": true` on a timed device exposing **BPM** and **Beat**. The generator seeds its BPM from the project and routes that track’s modulator four. This works with both an instrument and a timed insert receiving the same quarter-note WAVE.
-- Switch a generative instrument’s mode on in the saved scene if it should play when the user presses Play. In LAMP this is `"actions": {"Mode": 1}`. The example keeps track 4 in Keys so you can play over the other three tracks. Scenes are saved for manual recall.
+- For a running sequence, add `"clock": true` to each timed device. KNOT also needs `"actions": {"Mode": 1}` to start in Auto. JunctionSix follows the clock directly. The single live MIDI example above keeps KNOT in Keys mode.
+- To retune the saved synth and effect together, give KNOT and RIME the same `Root` number. When automating a choice control such as Cutoff, save its zero-based choice index, even when the label on screen is a frequency.
 - Treat each scene as a complete snapshot. For a tighter performance, write a listening goal for each scene, such as a bass dropout, lead answer or contrasting sustained layer. Give the arrangement a purposeful handoff, including when jumping directly to a later scene.
 
 ## Clock route
 
-In a project recipe, `"clock": true` wires the Beat control for you. For a live project with existing modulation, select a spare WAVE source or use an existing identical clock. Set it to a straight **1/4 square at full amount**, positive unipolar mapping, and zero phase, offset, skew, fold and spread. Set the Beat knob to 0 as its base. Use `BPM` as your manual fallback. [Torso WAVE reference](https://docs.torsoelectronics.com/s4/modulation/modulator-reference/wave/)
+In the supplied project, `"clock": true` maps modulator four on each instrument track to **Clock**. The base knob stays at zero. In a live project, use a spare WAVE or an identical existing one. Select a straight **1/4 square at full amount** with positive unipolar mapping and zero phase, offset, skew, fold and spread. [Torso WAVE reference](https://docs.torsoelectronics.com/s4/modulation/modulator-reference/wave/)
 
 | v14 field | Demo clock value |
 | --- | --- |
@@ -52,9 +58,11 @@ In a project recipe, `"clock": true` wires the Beat control for you. For a live 
 | `track.modulator4.wave.rate.value` | `7` for straight quarter |
 | `track.modulator4.wave.shape.value` | `2` for square |
 | `track.modulator4.wave.amount.value` | `1` |
-| `track.modulator_mappings[slot].user.param8["3"]` | `{"value":1,"mode":1}` for LAMP’s Beat at physical knob 8 |
+| `track.modulator_mappings[slot].user.param16["3"]` | `{"value":1,"mode":1}` for Clock on the second page of KNOT and JunctionSix |
 
-Source ID `"3"` represents modulator four. Choose the right one-based parameter name for a different Beat knob. Save and check each scene’s clock routing. The patch receives the modulated knob values. The computer test simulates those WAVE edges. Checking the real mapping and locking latency requires the S-4.
+Source ID `"3"` means modulator four. The compiler looks up the declared **Clock** index, so a different knob position works too. It also supports older patches with both **Beat** and **BPM**. Check each scene after editing its routes.
+
+Each pulse starts one quarter. On a fresh load the first interval assumes 120 BPM. The second pulse supplies the measured interval. Without new pulses, both sequencers wait. To distinguish a missing clock from an audio problem, stop the transport and try MIDI notes or drum hits.
 
 ## Edit a project with its own assets or native devices
 

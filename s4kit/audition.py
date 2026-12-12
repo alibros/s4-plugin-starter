@@ -62,11 +62,14 @@ def render_scene(engine, folder, document, scene, bars, bpm=None):
                 instance = loaded.enter_context(engine.open(folder / "PLUGINS" / bundle / (Path(bundle).stem + ".pd")))
                 configure(instance, state)
                 route = track.get("modulator_mappings", {}).get(slot, {}).get("user", {})
-                beat_index = instance.fields["_torso_param"].get(("Beat", "index"))
-                if beat_index and route.get(f"param{int(beat_index[0]) + 1}", {}).get("3") == {"value": 1, "mode": 1}:
+                for label in ("Clock", "Beat"):
+                    index = instance.fields["_torso_param"].get((label, "index"))
+                    if not index or route.get(f"param{int(index[0]) + 1}", {}).get("3") != {"value": 1, "mode": 1}:
+                        continue
                     require(track["modulator4"] == quarter_wave(),
                             "Rehearsal requires the starter's straight quarter-note WAVE setup.")
-                    beat_targets.append(instance)
+                    beat_targets.append((instance, label))
+                    break
                 chain.append(instance)
             gain = 10 ** (mix[f"level{track_index}"]["value"] / 20)
             pan = mix[f"pan{track_index}"]["value"]
@@ -79,8 +82,8 @@ def render_scene(engine, folder, document, scene, bars, bpm=None):
             half_beat = int(block * BLOCK / RATE * tempo / 30)
             beat = 100 if half_beat % 2 == 0 else 0
             if beat != previous:
-                for instance in beat_targets:
-                    instance.pair("Beat", beat)
+                for instance, label in beat_targets:
+                    instance.pair(label, beat)
                 previous = beat
             output = silence()
             for chain, left, right in chains:

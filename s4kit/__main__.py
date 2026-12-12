@@ -12,26 +12,29 @@ from .release import build, read_release, validate
 from .source import Device, PLUGIN_DIR, STEM_RE, json_bytes, require
 
 
+TEMPLATES = {"effect": "RIME-Harp2", "instrument": "KNOT-Orbit3", "drums": "JunctionSix"}
+
+
 def new_device(kind, stem, name, creator):
     require(STEM_RE.fullmatch(stem), "Use 1–36 ASCII letters, digits, dashes or underscores for the stem.")
     require(not any(path.name.casefold() == stem.casefold() for path in PLUGIN_DIR.iterdir()),
             f"{stem}: source already exists.")
-    template = Device.open({"effect": "S4Kit-GLOW", "instrument": "S4Kit-LAMP"}[kind])
+    template = Device.open(TEMPLATES[kind])
     target = PLUGIN_DIR / stem
     require(all(text is None or text.strip() for text in (name, creator)), "Supply a nonempty name and creator.")
-    shutil.copytree(template.folder, target, ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(template.folder, target, ignore=shutil.ignore_patterns("__pycache__", ".DS_Store", "README.md"))
     spec = dict(template.spec, name=name or stem, creator=creator or "Your name")
     (target / "device.json").write_bytes(json_bytes(spec))
     print(f"Created {target.relative_to(PLUGIN_DIR.parent)}. Edit device.json, dsp.py and picture.glsl.")
 
 
 def main():
-    cli = argparse.ArgumentParser(description="Build, scaffold and verify vanilla Pd USER releases for the S-4.")
+    cli = argparse.ArgumentParser(description="Build, scaffold and verify vanilla Pd USER releases for the S4.")
     commands = cli.add_subparsers(dest="command", required=True)
 
     make = commands.add_parser("build", help="Compile an example or your own pack.")
     source = make.add_mutually_exclusive_group()
-    source.add_argument("--project", help="Project recipe name. Default is SIGNAL CLASS.")
+    source.add_argument("--project", help="Project recipe name. Default is JUNCTION GRID.")
     source.add_argument("--plugin", action="append", help="A plug-in source stem. Repeat for a plug-in-only pack.")
     make.add_argument("--out", type=Path, default=Path("build/demo"), help="A new output folder.")
 
@@ -46,8 +49,8 @@ def main():
     listen.add_argument("--bars", type=int, default=2, help="Bars per scene.")
     listen.add_argument("--bpm", type=int, help="Override the supplied clock for testing.")
 
-    scaffold = commands.add_parser("new", help="Make an editable copy of a working effect or instrument.")
-    scaffold.add_argument("kind", choices=("effect", "instrument"))
+    scaffold = commands.add_parser("new", help="Make an editable copy of RIME, KNOT or JunctionSix.")
+    scaffold.add_argument("kind", choices=tuple(TEMPLATES))
     scaffold.add_argument("stem")
     scaffold.add_argument("--name")
     scaffold.add_argument("--creator")

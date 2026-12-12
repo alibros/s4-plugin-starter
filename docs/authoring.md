@@ -1,21 +1,25 @@
 # Author a USER plug-in
 
-Start with a working device. GLOW reads a stereo signal and writes processed stereo. LAMP receives MIDI or generates notes in MATERIAL. Both register controls, expose front-panel actions and have their own audio-reactive GLSL screen.
+Pick a working example and create a copy. [KNOT](../plugins/KNOT-Orbit3) is a four-voice MIDI and pattern synth. [JunctionSix](../plugins/JunctionSix) sequences six drum parts in one MATERIAL slot. [RIME](../plugins/RIME-Harp2) turns stereo input into a tuned harp in COLOR or SPACE.
 
 ~~~sh
-python3 -m s4kit new effect GLASS-Clip --name "GLASS - Clip" --creator "Your name"
-python3 -m s4kit build --plugin GLASS-Clip --out build/glass-1
+python3 -m s4kit new effect DRIFT --name "DRIFT - Harp" --creator "Your name"
+python3 -m s4kit build --plugin DRIFT --out build/drift-1
 ~~~
+
+Use `new instrument DUSK` for KNOT or `new drums SIDING` for JunctionSix. The original folders stay in place so JUNCTION GRID can still find them. Each copy has its own `presets.json`. The preset rows give knob values and action indices in panel order. Edit them when you change the panel. Device defaults come from `device.json`. Project scenes take their settings from the project recipe.
 
 ## Source and device files
 
-| Source in `plugins/GLASS-Clip/` | Installed in `PLUGINS/GLASS-Clip.torsoplugin/` |
+| Source in `plugins/DRIFT/` | Installed in `PLUGINS/DRIFT.torsoplugin/` |
 | --- | --- |
 | `device.json` | `metadata.json` with `name`, `creator`, `description` and `main_plugin_file` |
-| `dsp.py` exposing `audio(p)`, or a raw `audio.pd` | `GLASS-Clip.pd` |
-| `picture.glsl` (optional) | `GLASS-Clip.glsl` |
+| `dsp.py` exposing `audio(p)`, or a raw `audio.pd` | `DRIFT.pd` |
+| `picture.glsl` (optional) | `DRIFT.glsl` |
 
 Use the exact same stem and case for the folder, Pd file and shader. The builder takes care of naming these. Keep a stable stem for in-place updates. The stem can contain ASCII letters, digits, underscores and dashes. Both the folder stem and short display name are useful when looking up the device in the picker. [Upstream bundle format](https://github.com/oneslywriter/s4tools/blob/36c076fccbc59dc6df4e5dccbdbd5523718930af/device/user-plugins/README.md)
+
+JunctionSix also includes `voices.pd`. Its generator reads that patch beside `dsp.py` and embeds the voice circuits into the final Pd file. The three examples share [performance.py](../performance.py) for timing and converting indexed controls into milliseconds, percentages and hertz. Keep that helper available when building.
 
 ## Audio graph
 
@@ -36,7 +40,7 @@ For a raw Pd workflow, open the built `<stem>.pd` in desktop Pure Data, save the
 
 ## Knobs and buttons
 
-Here is a minimal declaration for a stereo effect.
+Here is a minimal declaration for a separate two-knob clipper. It illustrates the file format. The RIME template has a full set of 16 controls.
 
 ~~~json
 {
@@ -58,7 +62,7 @@ Here is a minimal declaration for a stereo effect.
 - The default index is the position in the appropriate array, starting at zero. Set `"index": 8` to address knob 9. This lets you keep existing assignments when adding a new control. Sixteen parameter indices and eight action indices are reserved in the native file. Test the actions you intend to expose on the physical panel.
 - Knobs 1–8 are on the first page and 9–16 on the second. Press the selected device button again to switch pages. Param index 0 is `param1` in a project or shader. Action index 0 is `action1` and triangle. Action index 1 is `action2` and square.
 - A numeric knob takes `min`, `max`, `default`, optional `step` (1 by default) and optional `unit`. A choice knob takes `states` and a numeric default index. Use single-word symbols such as `LowPass` for labels and states that enter the Pd messages.
-- Use whole-number BPM and percent settings. A numeric range of 0–100 stores percentage points. Multiply by .01 once at the DSP boundary. Use `"display": "percent"` with integer 0–100 to send literal percent labels. Dry 0 is fully wet and Dry 100 is the input signal. With a Wet mix control the direction is reversed.
+- Use integer steps for percentages. For time and frequency controls, use the calibrated lists in KNOT or RIME as examples. Store the choice index and convert it to the selected value once inside the audio graph. A numeric range of 0–100 stores percentage points. Multiply by .01 once at the DSP boundary. Use `"display": "percent"` with integer 0–100 to send literal percent labels. Dry 0 is fully wet and Dry 100 is the input signal. With a Wet mix control the direction is reversed.
 - For generated patches, `p.receive("Dry")` samples the left value and `p.receive("Dry-right")` the right. A shared parameter can use the left side. Use both sides for controls intended to affect L and R independently. The generated panel initializes both channels, rounds to the step and clamps the range. Smooth audible parameter changes with a small ramp appropriate to the effect.
 - Make an effect’s Bypass available on a physical action button. For stereo, use the actual incoming L and R signals at unity when bypassed. Crossfade over a short ramp and listen for clicks. If there is a delay tail, define what happens when Bypass is pressed or released.
 
@@ -69,8 +73,8 @@ On load, declare each field as a **list** on `_torso_param`. For example, send `
 ## Transport, clock and MIDI
 
 - Route `[_playhead]` messages with `[r _playhead] → [list trim] → [route playing] → [change]`. The observed state is a list beginning `playing` with 0 or 1. Deduplicate it so repeated Play messages preserve the beat counter. Release envelopes and stop scheduling on Stop.
-- Use a **whole-number BPM** fallback. To follow project tempo, map a spare track WAVE to **Beat**. The quarter-note square rises once per quarter. [The clock helper](../s4kit/clock.py) measures consecutive rising intervals, publishes whole-number effective tempo and resumes the saved BPM after 2.65 seconds without edges or when stopped. It adjusts local time between edges. A design that needs bar-accurate phase or hard sync needs its own phase realignment. The displayed fallback knob can differ from the measured audio tempo. [Set up the WAVE route](projects.md#clock-route)
-- Route MIDI to the intended track’s input channel. Handle zero velocity, retriggering, note stealing and a note released after a different one has already taken over. LAMP uses a one-voice `[poly]` for Keys, and Auto plays while the transport runs. Test MIDI when stopped as well as during transport.
+- Follow the project clock with a `Clock` control ranging from 0 to 100. See [the shared helper](../performance.py) and [the saved WAVE route](projects.md#clock-route). KNOT and JunctionSix use physical knob 16. Each rising edge triggers one quarter with three further sixteenth notes. The first quarter assumes 120 BPM until a second pulse supplies the actual interval. Stop cancels subdivisions. There is no separate tempo knob.
+- Send MIDI on the track’s assigned channel. KNOT plays four voices in Keys mode. While Auto runs, a note changes the root. Check note-off, retriggering and voice stealing. JunctionSix responds to MIDI hits even with the sequencer stopped. Its [guide](../plugins/JunctionSix) lists the notes.
 - For multi-voice or multi-part generation, choose a tonal plan before building a score. Derive bass, lead and answers from the same harmony. Deliberately place rests, pickups and changes of register. Test the actual pitches and notes from the running patch and listen across scene changes.
 
 ## Graphics
@@ -93,13 +97,13 @@ void main() {
 }
 ~~~
 
-Knob uniforms arrive in declared units. Normalize to your intended visual domain once. Keep a readable idle state and choose audio and control effects that remain visible when played. Time animates idle motion. Pulse a visual accent from the audio level. For a pattern display with precise beat position, use a deliberate timing input and check what the host supplies. Render the **shipped** fragment with fixed audio and varied knobs, then fixed knobs and varied audio, then two times with audio held still. [Screen check commands](testing.md#screen-previews)
+Knob uniforms arrive in declared units. Normalize to your intended visual domain once. Keep a readable idle state and choose audio and control effects that remain visible when played. KNOT and RIME move at idle. JunctionSix responds to the audio level and the mapped clock. Pulse a visual accent from the audio level. For a pattern display with precise beat position, use a deliberate timing input and check what the host supplies. Render the **shipped** fragment with fixed audio and varied knobs, then fixed knobs and varied audio, then two times or clock states with audio held still. [Screen check commands](testing.md#screen-previews)
 
 ## Change an existing plug-in
 
 1. Find the exact saved `plugin_path` and bundle version. Preserve the matching Pd, shader and metadata before editing a live version. Compare against the earlier release to identify local changes.
 2. Keep public indices, labels, ranges, units and action meanings for compatible updates. Add controls at unused indices. If an interface changes, translate the associated scene values, modulator mappings and macros in every affected project. Explicitly save defaults for added controls.
 3. Keep the complete directory stem for an in-place update. If renaming, stage the new bundle, translate full paths in every referenced project and verify that they point to the copied bundle before retiring the old one. Existing saves use both `/data/PLUGINS/` and `/tmp/S-4/browser/PLUGINS/USER/` path families.
-4. Compare the old and new sound at the same level and with the same preset. For graphics-only work, compare audio and metadata hashes so you can stage the new shader by itself. [Scoped transfer](install.md#install-on-the-s-4)
+4. Compare the old and new sound at the same level and with the same preset. For graphics-only work, compare audio and metadata hashes so you can stage the new shader by itself. [Scoped transfer](install.md#install-on-the-s4)
 
 Keep feedback bounded and leave headroom. A project has multiple instances and may have several running shaders. For a load-time problem, prove the smallest patch in a fresh project, add the production pieces in order, and time cold and repeat loads. Short tables and simple shaders give you a baseline for memory and startup. [Tests and troubleshooting](testing.md)

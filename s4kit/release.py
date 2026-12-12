@@ -139,7 +139,7 @@ def build(out, project, plugin):
         manifest = {}
         devices = {stem: Device.open(stem) for stem in plugin}
     else:
-        name, content, devices = build_project(project or "SIGNAL CLASS")
+        name, content, devices = build_project(project or "JUNCTION GRID")
         manifest = {name: content}
     for device in devices.values():
         manifest.update(device.files())

@@ -43,12 +43,19 @@ def user_slot(slot, device, config, bpm):
     param_by_label = {control.label: control for control in device.params}
     route = {}
     if config.get("clock", False):
-        require("Beat" in param_by_label and "BPM" in param_by_label,
-                f"{device.stem}: clock requires Beat and BPM controls.")
-        beat = param_by_label["Beat"]
-        require(beat.lo == 0 and beat.hi == 100, f"{device.stem}: Beat must have range 0..100.")
-        params.update(BPM=bpm, Beat=0)
-        route = {"user": {f"param{beat.index + 1}": {"3": {"value": 1, "mode": 1}}}}
+        # New instruments derive their tempo entirely from the mapped WAVE.
+        # Older patches can still request a Beat input with a saved BPM fallback.
+        if "Clock" in param_by_label:
+            pulse = param_by_label["Clock"]
+        else:
+            require("Beat" in param_by_label and "BPM" in param_by_label,
+                    f"{device.stem}: clock requires Clock or the legacy Beat and BPM pair.")
+            pulse = param_by_label["Beat"]
+            params["BPM"] = bpm
+        require(pulse.lo == 0 and pulse.hi == 100 and not pulse.states,
+                f"{device.stem}: {pulse.label} must have numeric range 0..100.")
+        params[pulse.label] = 0
+        route = {"user": {f"param{pulse.index + 1}": {"3": {"value": 1, "mode": 1}}}}
     user = {
         "plugin_path": f"/data/PLUGINS/{device.stem}.torsoplugin", "array_data": [],
         **stored_controls(device.params, params, "param", 16),

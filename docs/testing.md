@@ -27,16 +27,16 @@ python3 -m venv .venv
 .venv/bin/python -m unittest discover -s tests -v
 ~~~
 
-The native project is checked against the vendored Draft 2020-12 schema. The audio tests open shipped patches in separate, stereo libpd instances and pass the same types of control, action, MIDI and Play messages used by the USER interface. The tests exercise GLOW’s independent Dry, Curve and Bypass, and LAMP’s MIDI, tempo rounding, Auto, WAVE lock, Stop and independent state. The project test renders both scenes through their saved audible routes.
+The schema check validates the packaged v14 project. The optional libpd tests load the audio files from the release. They exercise KNOT’s four figures, MIDI notes, independent instances and note releases, JunctionSix’s six lanes, rotations and one-beat fill, and RIME’s stereo Dry, Hold and Bypass. They also test all 20 presets, project clock changes, Stop and restart, and all eight scenes.
 
 ### Listen to the demo
 
 ~~~sh
 python3 -m s4kit audition build/demo/release.zip --libpd "$S4_LIBPD" \
-  --wav build/demo/signal-class.wav --bars 2
+  --wav build/demo/junction-grid.wav --bars 2
 ~~~
 
-The sample-free rehearsal reads each scene from the release, opens one libpd instance per occupied USER slot, injects the saved whole-number BPM and the mapped quarter-note WAVE, and mixes the tracks into a stereo 48 kHz WAV. Optional `--bpm 126` supplies a faster simulated clock. Each scene starts from a newly opened set of graphs. For a seamless scene transition, performance macros, native devices, samples or routing latency, use the S-4. To rehearse a plug-in in isolation, use `Engine` with the audio file in `stage`.
+The sample-free rehearsal reads each scene from the release, opens one libpd instance per occupied USER slot, feeds the mapped quarter-note WAVE at the project tempo, and mixes the tracks into a stereo 48 kHz WAV. Optional `--bpm 126` supplies a faster simulated clock. At 120 BPM, two bars for each of eight scenes give a 32-second rehearsal. Use `--bars 8` to hear each complete eight-bar synth figure. Each scene starts from a newly opened set of graphs. For a seamless scene transition, performance macros, native devices, samples or routing latency, use the S4. To rehearse a plug-in in isolation, use `Engine` with the audio file in `stage`.
 
 ~~~python
 import os
@@ -44,13 +44,15 @@ from s4kit.host import Engine, RATE, silence
 from s4kit.audition import write_wav
 from pathlib import Path
 
-bundle = Path("build/demo/stage/PLUGINS/S4Kit-LAMP.torsoplugin")
+bundle = Path("build/demo/stage/PLUGINS/KNOT-Orbit3.torsoplugin")
 engine = Engine(os.environ["S4_LIBPD"])
-with engine.open(bundle / "S4Kit-LAMP.pd") as instrument:
-    instrument.pair("Decay", 400)
+with engine.open(bundle / "KNOT-Orbit3.pd") as instrument:
+    instrument.pair("Fold", 55)
+    instrument.button("Halo", 0)
     instrument.note(60, 105)
     sample = instrument.process(silence(RATE))
     instrument.note(60, 0)
+    sample.extend(instrument.process(silence(2 * RATE)))
     instrument.check()
 write_wav(Path("build/demo/midi-probe.wav"), sample)
 ~~~
@@ -63,23 +65,26 @@ On a Mac with a graphics session, build the tiny renderer. It feeds the packaged
 
 ~~~sh
 cc -std=c11 -O2 tools/render_shader.c -framework OpenGL -o build/render_shader
-GLOW=build/demo/stage/PLUGINS/S4Kit-GLOW.torsoplugin/S4Kit-GLOW.glsl
-LAMP=build/demo/stage/PLUGINS/S4Kit-LAMP.torsoplugin/S4Kit-LAMP.glsl
+PLUGINS=build/demo/stage/PLUGINS
+KNOT="$PLUGINS/KNOT-Orbit3.torsoplugin/KNOT-Orbit3.glsl"
+DRUMS="$PLUGINS/JunctionSix.torsoplugin/JunctionSix.glsl"
+RIME="$PLUGINS/RIME-Harp2.torsoplugin/RIME-Harp2.glsl"
 
-# time, amplitude, energy, then parameter values in public units
-build/render_shader "$GLOW" build/demo/glow.ppm 0.33 0.7 0.4 45 25
-build/render_shader "$LAMP" build/demo/lamp.ppm 0.33 0.7 0.4 0 60 2200 205 7 50 108 0
+# Time, amplitude, energy and the 16 panel values in order
+build/render_shader "$KNOT" build/demo/knot.ppm 4.25 .43 .155 3 44 32 51 63 10 62 68 50 0 50 39 60 21 0 0
+build/render_shader "$DRUMS" build/demo/drums.ppm 2 .47 .145 4 2 7 2 3 1 0 0 0 4 2 6 3 11 0 0
+build/render_shader "$RIME" build/demo/rime.ppm 3.1 .55 .182 50 1 0 18 46 49 34 21 50 8 47 7 34 82 63 66
 
-python3 tools/check_screen.py build/render_shader "$GLOW" --params 45 25 --vary 1 95
-python3 tools/check_screen.py build/render_shader "$LAMP" \
-  --params 0 60 2200 205 7 50 108 0 --vary 3 7500
+python3 tools/check_screen.py build/render_shader "$KNOT" --params 3 44 32 51 63 10 62 68 50 0 50 39 60 21 0 0 --vary 2 98
+python3 tools/check_screen.py build/render_shader "$DRUMS" --params 4 2 7 2 3 1 0 0 0 4 2 6 3 11 0 0 --vary 1 15 --clock-knob 16
+python3 tools/check_screen.py build/render_shader "$RIME" --params 50 1 0 18 46 49 34 21 50 8 47 7 34 82 63 66 --vary 3 75
 ~~~
 
-The comparison changes time, audio and one knob independently and reports the mean RGB change. For a motion preview, render a sequence at successive times with the planned control and audio inputs. A local host without a graphics context can still run the package and Pd tests. Use a machine with an available OpenGL session or test the screen on the S-4 when the renderer reports a missing context.
+The comparison varies audio, one knob and time independently on KNOT and RIME. JunctionSix keeps the grid still at idle. Its test toggles physical knob 16 and checks for a change in the clock indicator. For a motion preview, render a sequence at successive times with the planned control and audio inputs. A local host without a graphics context can still run the package and Pd tests. Use a machine with an available OpenGL session or test the screen on the S4 when the renderer reports a missing context.
 
 ## Hardware pass
 
-1. Load the plug-in in the intended USER slot. Try each parameter page and action. Check that Dry reads 0–100 percent, BPM increments by whole numbers, and current knob values appear correctly on screen.
+1. Load the plug-in in the intended USER slot. Try each parameter page and action. Check that RIME’s Dry reads 0–100 percent and that time and frequency choices move smoothly. Change the project tempo and check both instruments together.
 2. On a stereo effect, audition the two input channels, full Dry, wet, Bypass and Stop. Sweep feedback or resonance near its extremes at a sensible listening level. For an instrument, check MIDI channel, velocity, retriggering, note release and Auto with transport.
 3. Load the native project from a cold start. Try the first scene, a direct jump, another recall, tempo changes and Stop → Play. Check that all referenced devices and samples load. Time cold and repeat project loads if startup matters.
 4. Test the display with physical knob movement and actual audio, including in silence. Save, close and reopen the project. Keep any diagnostic log tied to the event you actually saw.
@@ -89,8 +94,8 @@ The comparison changes time, audio and one knob independently and reports the me
 | Patch missing in picker | Unpacked folder depth, exact stem and case, metadata’s `main_plugin_file`, and experimental mode after reboot. |
 | Old patch returns on selection | Use CLEAR + triangle while on the loaded USER page, then pick the new patch. |
 | Wrong percentage, jumps or a silent setting | Public declaration, actual saved preset, integer step, control index, and the left/right values. For a dry mix, check the agreed wet/dry direction. |
-| Clock free-runs or resets | Look at Play state deduplication, the Beat threshold and rising edges, the saved BPM and the exact per-scene WAVE route. |
+| Clock free-runs or resets | Check the Play state, the Clock base of zero, the quarter-note WAVE and the mapping to param16 in every scene. |
 | Blank or cropped screen | Compile the shipped shader, confirm its basename, `uv` orientation, aspect ratio and uniform units. |
 | Project hangs or loading is slow | Isolate the smallest known patch with one track. Add the real DSP, screen and scenes separately. Time the load and look for matching project/Pd errors in a locally exported system log. |
 
-The initial starter’s release, schema, real Pd audio, screen comparison and directory transfer were checked on Apple Silicon macOS. The S-4 checklist establishes physical behavior for any particular release you install.
+The desktop checks exercise software and a stand-in drive. Check the actual S4 separately for load time, button behavior, timing and saved project recall.

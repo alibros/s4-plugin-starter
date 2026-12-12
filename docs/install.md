@@ -1,6 +1,6 @@
 # Install, swap and roll back
 
-The S-4 reads the unpacked device folders over its normal USB Mass Storage interface. A ready-to-install release contains `PLUGINS/<stem>.torsoplugin` and, when supplied, `PROJECTS/<name>.s4project`. Start with the `stage` folder created by the build or extract the ZIP into a dedicated temporary folder. Verify it before copying. [Torso USB Mass Storage instructions](https://docs.torsoelectronics.com/s4/system-management/usb-mass-storage-mode/)
+The S4 reads the unpacked device folders over its normal USB Mass Storage interface. A ready-to-install release contains `PLUGINS/<stem>.torsoplugin` and, when supplied, `PROJECTS/<name>.s4project`. Start with the `stage` folder created by the build or extract the ZIP into a dedicated temporary folder. Verify it before copying. [Torso USB Mass Storage instructions](https://docs.torsoelectronics.com/s4/system-management/usb-mass-storage-mode/)
 
 ## Practice on a directory
 
@@ -14,13 +14,13 @@ python3 tools/transfer.py build/test-disk --fixture --stage build/demo/stage --e
 python3 tools/transfer.py build/test-disk --fixture --restore build/test-rollback.zip
 ~~~
 
-## Install on the S-4
+## Install on the S4
 
 1. Save your active project on the instrument. Connect a USB data cable and enter **CONFIG → SYSTEM → USB MASS STORAGE → YES**.
-2. Locate the mounted S-4 volume. On macOS run `diskutil list external physical` and inspect the mount. Its root contains the instrument’s `PROJECTS` and `SAMPLES`. The macOS tool checks the FAT volume and prints its UUID during preview.
+2. Locate the mounted S4 volume. On macOS run `diskutil list external physical` and inspect the mount. Its root contains the instrument’s `PROJECTS` and `SAMPLES`. The macOS tool checks the FAT volume and prints its UUID during preview.
 3. On first use, the experimental USER picker needs the empty root marker **`__torso_experimental_mode__`**. The name has two underscores on each side and no extension. Use `--enable` on the preview and apply commands to set it up. Omit that flag for an ordinary update. [s4tools installation instructions](https://github.com/oneslywriter/s4tools/blob/36c076fccbc59dc6df4e5dccbdbd5523718930af/plugins/README.md#installing)
 4. Preview all changes. Confirm every `ADD` and `REPLACE` path, then apply with the exact UUID and a fresh **off-device** backup ZIP. Save that backup and verify the changes before ejecting. An interrupted operation can be restored from the verified backup.
-5. Eject the volume, exit USB Disk Mode and power-cycle the S-4. Reopen the new project and run the [hardware checks](testing.md#hardware-pass).
+5. Eject the volume, exit USB Disk Mode and power-cycle the S4. Reopen the new project and run the [hardware checks](testing.md#hardware-pass).
 
 ### macOS transfer
 
@@ -32,7 +32,7 @@ diskutil info "$S4_VOLUME"
 python3 tools/transfer.py "$S4_VOLUME" --stage build/demo/stage
 
 S4_UUID="paste-the-verified-volume-UUID"
-S4_BACKUP="$HOME/s4-before-signal-class.zip"
+S4_BACKUP="$HOME/s4-before-junction-grid.zip"
 python3 tools/transfer.py "$S4_VOLUME" --uuid "$S4_UUID" --stage build/demo/stage \
   --apply "$S4_BACKUP" && diskutil eject "$S4_VOLUME"
 ~~~
@@ -41,7 +41,7 @@ For a graphics-only update, stage just the matching `PLUGINS/<stem>.torsoplugin/
 
 ### Manual copy
 
-Use a host that can mount the S-4 disk.
+Use a host that can mount the S4 disk.
 
 1. Back up each affected existing bundle, project folder and marker to your computer. Record which folders you are about to add.
 2. Copy the plug-in folders into the volume’s `PLUGINS`. Create that top-level folder if missing. Then copy the project folder into `PROJECTS`. Keep the project’s audio and other assets inside its project directory.
@@ -53,7 +53,7 @@ Use a host that can mount the S-4 disk.
 - **Pick a USER plug-in.** Select the track. Hold **CTRL** and press the desired device slot button, for example **MATERIAL** or **COLOR**. Keep holding CTRL and press the same button until USER is highlighted, then release CTRL. Pick the plug-in in the browser.
 - **Swap an already-selected USER plug-in.** On that USER page press **CLEAR + triangle**, then choose the replacement. Simply leaving and returning to USER can recall the previous choice.
 - **Select a parameter page.** Tap the currently selected device button again. Use **CLEAR + turning an encoder** to restore that control’s declared default.
-- **Test the starter.** Open **SIGNAL CLASS**, press Play, and recall its second scene. On track 1, open COLOR and press square to bypass GLOW. Turn Dry and Drive. On track 4, open MATERIAL and send MIDI on channel 4. Test the LAMP mode and octave actions. [Community picker guide](https://github.com/oneslywriter/s4tools/blob/36c076fccbc59dc6df4e5dccbdbd5523718930af/plugins/README.md#swapping-and-resetting) · [Torso device navigation](https://docs.torsoelectronics.com/s4/devices/device-overview/device-slots-and-navigation/)
+- **Test the starter.** Open **JUNCTION GRID** and press Play. On track 1, change the Kick count and press **Fill**. On track 2, try **Fold** in MATERIAL, then **Hold** on square and **Bypass** on triangle in COLOR. Recall a different scene to compare. Stop transport and send notes on MIDI channel 2 to play KNOT. [Community picker guide](https://github.com/oneslywriter/s4tools/blob/36c076fccbc59dc6df4e5dccbdbd5523718930af/plugins/README.md#swapping-and-resetting) · [Torso device navigation](https://docs.torsoelectronics.com/s4/devices/device-overview/device-slots-and-navigation/)
 
 ## Restore with the macOS tool
 
@@ -68,4 +68,4 @@ Treat a plug-in rename or library clean-up as a project migration. Resolve and u
 
 ## Disable USER mode
 
-If you can enter USB Mass Storage mode, remove the root file `__torso_experimental_mode__`, eject and restart. The S-4 will start with experimental USER mode off. Restore replaced projects or bundles separately from the backup for that transfer. If USB Mass Storage is unavailable, follow Torso’s recovery guidance. [s4tools removal instructions](https://github.com/oneslywriter/s4tools/blob/36c076fccbc59dc6df4e5dccbdbd5523718930af/plugins/README.md#turning-it-off-and-removing-them) · [Torso Recovery Mode](https://docs.torsoelectronics.com/s4/system-management/recovery-mode/)
+If you can enter USB Mass Storage mode, remove the root file `__torso_experimental_mode__`, eject and restart. The S4 will start with experimental USER mode off. Restore replaced projects or bundles separately from the backup for that transfer. If USB Mass Storage is unavailable, follow Torso’s recovery guidance. [s4tools removal instructions](https://github.com/oneslywriter/s4tools/blob/36c076fccbc59dc6df4e5dccbdbd5523718930af/plugins/README.md#turning-it-off-and-removing-them) · [Torso Recovery Mode](https://docs.torsoelectronics.com/s4/system-management/recovery-mode/)
