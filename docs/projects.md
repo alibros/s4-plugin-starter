@@ -11,7 +11,7 @@ The build includes the native `PROJECTS/JUNCTION GRID.s4project/project.json` an
 
 ## Play the demo
 
-Open **JUNCTION GRID** and press Play. Track 1 runs JunctionSix. Track 2 runs KNOT in Auto through RIME. Both instruments follow the saved quarter-note WAVE at the project tempo. Scene 1 starts with *Lilt*. Try **KickRot** on the second page of JunctionSix or **Fold** on KNOT’s first page. Move **Dry** on RIME to shift between the synth and the tuned strings. Tracks 3 and 4 are available for additional layers.
+Open **JUNCTION GRID** and press Play. Track 1 runs JunctionSix. Track 2 runs KNOT in Auto through RIME. Each track has its own WAVE mapping. Try turning **Decay** on the last drum encoder to shorten or extend the hits. Scene 1 starts with *Lilt*. Try **KickRot** on the second page of JunctionSix or **Fold** on KNOT’s first page. Move **Dry** on RIME to shift between the synth and the tuned strings. Tracks 3 and 4 are available for additional layers.
 
 To change one section, edit the relevant scene in [JUNCTION GRID.json](<../projects/JUNCTION GRID.json>). Each object in the scene array is a track. Omitted controls use the defaults from the corresponding `device.json`. For a new arrangement, copy the recipe under a fresh name and pass that name to `--project`.
 
@@ -44,25 +44,27 @@ Save a new JSON file under `projects/`. The filename stem becomes the project na
 
 - `tempo` is the project’s starting BPM. `level_db` and `pan` are the four mixer levels and pans. Pan spans -1 through +1.
 - `device` is the source stem under `plugins/`. `params` takes numbers in the unit you declared. `actions` uses numeric state indices. All omitted controls start from their declared defaults. State lists are zero-based.
-- For a running sequence, add `"clock": true` to each timed device. KNOT also needs `"actions": {"Mode": 1}` to start in Auto. JunctionSix follows the clock directly. The single live MIDI example above keeps KNOT in Keys mode.
+- Use `"stereo_sync": true` on JunctionSix or a copy of its drum template. For KNOT, set `"clock": true` and `"actions": {"Mode": 1}` for Auto. The live MIDI example above keeps KNOT in Keys mode.
 - To retune the saved synth and effect together, give KNOT and RIME the same `Root` number. When automating a choice control such as Cutoff, save its zero-based choice index, even when the label on screen is a frequency.
 - Treat each scene as a complete snapshot. For a tighter performance, write a listening goal for each scene, such as a bass dropout, lead answer or contrasting sustained layer. Give the arrangement a purposeful handoff, including when jumping directly to a later scene.
 
 ## Clock route
 
-In the supplied project, `"clock": true` maps modulator four on each instrument track to **Clock**. The base knob stays at zero. In a live project, use a spare WAVE or an identical existing one. Select a straight **1/4 square at full amount** with positive unipolar mapping and zero phase, offset, skew, fold and spread. [Torso WAVE reference](https://docs.torsoelectronics.com/s4/modulation/modulator-reference/wave/)
+Both instrument tracks use modulator four, source ID `"3"`. Start with a straight square WAVE at full amount and zero phase, offset, skew, fold and curve. Save the route in every scene. [Torso WAVE reference](https://docs.torsoelectronics.com/s4/modulation/modulator-reference/wave/)
 
-| v14 field | Demo clock value |
-| --- | --- |
-| `track.modulator4.selected` | `0` for WAVE |
-| `track.modulator4.wave.rate.value` | `7` for straight quarter |
-| `track.modulator4.wave.shape.value` | `2` for square |
-| `track.modulator4.wave.amount.value` | `1` |
-| `track.modulator_mappings[slot].user.param16["3"]` | `{"value":1,"mode":1}` for Clock on the second page of KNOT and JunctionSix |
+| Setting | JunctionSix on track 1 | KNOT on track 2 |
+| --- | --- | --- |
+| Recipe | `"stereo_sync": true` | `"clock": true` |
+| Rate and spread | 1/8, rate 8, spread +0.5 | 1/4, rate 7, spread 0 |
+| MATERIAL knob 16 | Decay, normally 50 | Clock, leave at 0 |
+| Mapping depth | +2% bipolar | Full positive unipolar |
+| `modulator_mappings.material.user.param16["3"]` | `{"value":0.02,"mode":0}` | `{"value":1,"mode":1}` |
 
-Source ID `"3"` means modulator four. The compiler looks up the declared **Clock** index, so a different knob position works too. It also supports older patches with both **Beat** and **BPM**. Check each scene after editing its routes.
+JunctionSix treats each switch in stereo polarity as a sixteenth. Moving both channels together changes duration. Play starts immediately at 120 BPM in a fresh, unmapped slot. KNOT waits for pulses in Auto and measures the interval between successive rising edges. Its first quarter assumes 120 BPM. Stop resets both. The stereo mapping is experimental. Check sync with the S4 metronome, including while sweeping Decay.
 
-Each pulse starts one quarter. On a fresh load the first interval assumes 120 BPM. The second pulse supplies the measured interval. Without new pulses, both sequencers wait. To distinguish a missing clock from an audio problem, stop the transport and try MIDI notes or drum hits.
+### Older drum scenes
+
+Back up the old bundle and projects first. For an older JunctionSix recipe that used Clock, change the drum entry to `"stereo_sync": true` and remove `"clock"`. Remove the saved Clock value and set Decay to 50. Increment explicit hit and rotation indices by one for the new Auto choices. Omitted controls still play Pocket. The three lengths and all actions retain their original indices. For hardware saves, see [the upgrade guide](../plugins/JunctionSix#updating-an-older-junctionsix).
 
 ## Edit a project with its own assets or native devices
 

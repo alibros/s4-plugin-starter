@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 import wave
 
 from .host import BLOCK, RATE, Engine, silence
-from .project import SLOTS, quarter_wave
+from .project import SLOTS, quarter_wave, stereo_wave
 from .release import read_release, validate
 from .source import require
 
@@ -46,7 +46,7 @@ def render_scene(engine, folder, document, scene, bars, bpm=None):
     mix = mixer["mix"]["mix"]
     tracks = data["scenes"][scene]["tracks"]
     blend = array("f")
-    beat_targets, chains = [], []
+    beat_targets, stereo_targets, chains = [], [], []
     silent = silence()
     with ExitStack() as loaded:
         for track_index, track in enumerate(tracks, 1):
@@ -62,6 +62,11 @@ def render_scene(engine, folder, document, scene, bars, bpm=None):
                 instance = loaded.enter_context(engine.open(folder / "PLUGINS" / bundle / (Path(bundle).stem + ".pd")))
                 configure(instance, state)
                 route = track.get("modulator_mappings", {}).get(slot, {}).get("user", {})
+                if (instance.fields["_torso_param"].get(("Decay", "index")) == (15,)
+                        and route.get("param16", {}).get("3") == {"value": .02, "mode": 0}):
+                    require(track["modulator4"] == stereo_wave(),
+                            "JunctionSix rehearsal expects its stereo WAVE mapping.")
+                    stereo_targets.append((instance, state["param16"]["value"]))
                 for label in ("Clock", "Beat"):
                     index = instance.fields["_torso_param"].get((label, "index"))
                     if not index or route.get(f"param{int(index[0]) + 1}", {}).get("3") != {"value": 1, "mode": 1}:
@@ -77,7 +82,7 @@ def render_scene(engine, folder, document, scene, bars, bpm=None):
         for chain, _, _ in chains:
             for instance in chain:
                 instance.play(True)
-        previous = None
+        previous = prev_step = None
         for block in range(block_count):
             half_beat = int(block * BLOCK / RATE * tempo / 30)
             beat = 100 if half_beat % 2 == 0 else 0
@@ -85,6 +90,13 @@ def render_scene(engine, folder, document, scene, bars, bpm=None):
                 for instance, label in beat_targets:
                     instance.pair(label, beat)
                 previous = beat
+            # Idealised stereo phase model, not an emulation of the S4 mixer.
+            step = int(block * BLOCK / RATE * tempo / 15)
+            if step != prev_step:
+                delta = 2 if step % 2 == 0 else -2
+                for instance, base in stereo_targets:
+                    instance.pair("Decay", min(100,max(0,base+delta)), min(100,max(0,base-delta)))
+                prev_step = step
             output = silence()
             for chain, left, right in chains:
                 signal = silent

@@ -17,7 +17,7 @@ from types import SimpleNamespace
 
 from s4kit.__main__ import TEMPLATES, new_device
 from s4kit.audition import render_scene
-from s4kit.project import quarter_wave, user_slot
+from s4kit.project import quarter_wave, stereo_wave, user_slot
 from s4kit.pd import Control
 from s4kit.host import BLOCK, Engine, RATE, silence
 from s4kit.release import build, read_release, validate
@@ -98,10 +98,10 @@ class StarterTest(unittest.TestCase):
             for track, stem in [(drums, JUNCTION), (synth, KNOT)]:
                 state = track["material"]["user"]
                 self.assertEqual(state["plugin_path"], f"/data/PLUGINS/{stem}.torsoplugin")
-                self.assertEqual(state["param16"]["value"], 0)
-                self.assertEqual(track["modulator4"], quarter_wave())
-                self.assertEqual(track["modulator_mappings"]["material"]["user"],
-                                 {"param16": {"3": {"value": 1, "mode": 1}}})
+                self.assertEqual(state["param16"]["value"], 50 if stem == JUNCTION else 0)
+                self.assertEqual(track["modulator4"], stereo_wave() if stem == JUNCTION else quarter_wave())
+                depth = {"value": .02, "mode": 0} if stem == JUNCTION else {"value": 1, "mode": 1}
+                self.assertEqual(track["modulator_mappings"]["material"]["user"], {"param16": {"3": depth}})
             harp = synth["color"]["user"]
             self.assertEqual(harp["plugin_path"], f"/data/PLUGINS/{RIME}.torsoplugin")
             self.assertEqual(synth["material"]["user"]["action1"]["value"], 1)
@@ -125,6 +125,18 @@ class StarterTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "numeric range"):
             route(Control("Clock", 3, 0, 0, 1))
 
+    def test_junction_rejects_old_routing_and_keeps_saved_decay(self):
+        device = Device.open(JUNCTION)
+        with self.assertRaisesRegex(ValueError, "stereo_sync"):
+            user_slot("material", device, {"clock": True}, 120)
+        with self.assertRaisesRegex(ValueError, "stereo_sync"):
+            user_slot("material", Device.open(KNOT), {"stereo_sync": True}, 120)
+        for decay in (0, 28, 100):
+            config = {"stereo_sync": True, "params": {"Decay": decay}}
+            slot, route = user_slot("material", device, config, 120)
+            self.assertEqual(slot["user"]["param16"]["value"], decay)
+            self.assertEqual(route["user"]["param16"]["3"], {"value": .02, "mode": 0})
+
     def test_new_device_templates(self):
         with TemporaryDirectory(dir=self.root) as scratch:
             plugins = Path(scratch) / "plugins"
@@ -137,6 +149,9 @@ class StarterTest(unittest.TestCase):
                     device = Device.open(name)
                     self.assertEqual(device.spec["creator"], "Guest")
                     self.assertEqual(device.spec["name"], name)
+                    if kind == "drums":
+                        _, route = user_slot("material", device, {"stereo_sync": True}, 120)
+                        self.assertEqual(route["user"]["param16"]["3"], {"value": .02, "mode": 0})
                     device_files = device.files()
                     self.assertEqual(validate(device_files), (1, 0))
                     self.assertEqual(device_files[f"PLUGINS/{name}.torsoplugin/{name}.pd"],
@@ -246,34 +261,33 @@ class AudioTest(unittest.TestCase):
             self.assertLess(level(render(synth, .3)[-2000:]), .0001)
             synth.check()
 
-    def test_project_edges_only(self):
-        for stem in (KNOT, JUNCTION):
-            with self.subTest(device=stem), self.open_patch(stem) as inst:
-                tempo = inst.bind("tempo", True)
-                ticks = inst.bind("step", True)
-                if stem == KNOT:
-                    inst.button("Mode", 1)
-                inst.play(True)
-                render(inst, .8)
-                self.assertFalse(inst.values.get(ticks))
-                for interval in (.5, .5, .4, .4):
-                    inst.pair("Clock", 100)
-                    inst.play(True)
-                    render(inst, .02)
-                    inst.pair("Clock", 100)
-                    inst.pair("Clock", 0)
-                    render(inst, interval - .02)
-                self.assertEqual(inst.values[tempo][-1], 150)
-                render(inst, 1)
-                self.assertEqual(inst.values[ticks], list(range(16)))
+    def test_knot_project_edges_only(self):
+        with self.open_patch(KNOT) as inst:
+            tempo = inst.bind("tempo", True)
+            ticks = inst.bind("step", True)
+            inst.button("Mode", 1)
+            inst.play(True)
+            render(inst, .8)
+            self.assertFalse(inst.values.get(ticks))
+            for interval in (.5, .5, .4, .4):
                 inst.pair("Clock", 100)
-                inst.play(False)
-                render(inst, .7)
-                self.assertEqual(inst.values[ticks][-1], 16)
                 inst.play(True)
                 render(inst, .02)
-                self.assertEqual(inst.values[ticks][-1], 0)
-                inst.check()
+                inst.pair("Clock", 100)
+                inst.pair("Clock", 0)
+                render(inst, interval - .02)
+            self.assertEqual(inst.values[tempo][-1], 150)
+            render(inst, 1)
+            self.assertEqual(inst.values[ticks], list(range(16)))
+            inst.pair("Clock", 100)
+            inst.play(False)
+            render(inst, .7)
+            self.assertEqual(inst.values[ticks][-1], 16)
+            inst.play(True)
+            render(inst, .02)
+            self.assertEqual(inst.values[ticks][-1], 0)
+            inst.check()
+
 
     def test_euclidean_lanes_and_fill(self):
         names = ("Kick", "Snare", "Closed", "Open", "Rim", "Metal")
@@ -286,30 +300,25 @@ class AudioTest(unittest.TestCase):
                 drums.pair(key, val)
             lengths = (7, 16, 16, 9, 11, 11)
             for i, lane in enumerate(names):
-                drums.pair(lane, i + 1)
-                drums.pair(lane+"Rot", i + 2)
+                drums.pair(lane, i + 2)
+                drums.pair(lane+"Rot", i + 3)
             drums.play(True)
             heard = [[] for _ in names]
             for step in range(32):
-                if step % 4 == 0:
-                    drums.pair("Clock", 100)
-                    drums.pair("Clock", 0)
-                # Read the local grid before swing, in the middle of each step.
-                render(drums, .062 if step % 4 == 0 else .125)
+                delta = 2 if step % 2 == 0 else -2
+                drums.pair("Decay", 50 + delta, 50 - delta)
+                render(drums, (94 if step % 4 != 3 else 93) / 750)
                 for lane, tap in enumerate(taps):
                     if len(drums.values.get(tap, [])) > len(heard[lane]):
                         heard[lane].append(step)
-                if step % 4 == 3:
-                    # Exactly 375 DSP blocks per 120 BPM quarter (46 + 3*94 + 47).
-                    render(drums, 47 / 750)
             for i, length in enumerate(lengths):
                 wanted = [s for s in range(32) if ((s-i-2) % length)*(i+1) % length < i+1]
                 self.assertEqual(heard[i], wanted, names[i])
             drums.button("Fill", 1)
-            for _ in range(3):
-                drums.pair("Clock", 100)
-                drums.pair("Clock", 0)
-                render(drums, .5)
+            for step in range(12):
+                delta = 2 if step % 2 == 0 else -2
+                drums.pair("Decay", 50 + delta, 50 - delta)
+                render(drums, .125)
             self.assertEqual(drums.values[armed][-3:], [1, 0, 0])
             drums.check()
 
@@ -355,10 +364,13 @@ class AudioTest(unittest.TestCase):
                             device.button("Mode", 1)
                         device.play(True)
                         buf = array("f")
-                        for _ in range(4):
-                            device.pair("Clock", 100)
-                            device.pair("Clock", 0)
-                            buf.extend(render(device, .5))
+                        if stem == JUNCTION:
+                            buf.extend(render(device, 2))
+                        else:
+                            for _ in range(4):
+                                device.pair("Clock", 100)
+                                device.pair("Clock", 0)
+                                buf.extend(render(device, .5))
                     else:
                         device.pair("Dry", 0)
                         buf = device.process(signal)

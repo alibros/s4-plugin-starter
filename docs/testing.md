@@ -36,7 +36,7 @@ python3 -m s4kit audition build/demo/release.zip --libpd "$S4_LIBPD" \
   --wav build/demo/junction-grid.wav --bars 2
 ~~~
 
-The sample-free rehearsal reads each scene from the release, opens one libpd instance per occupied USER slot, feeds the mapped quarter-note WAVE at the project tempo, and mixes the tracks into a stereo 48 kHz WAV. Optional `--bpm 126` supplies a faster simulated clock. At 120 BPM, two bars for each of eight scenes give a 32-second rehearsal. Use `--bars 8` to hear each complete eight-bar synth figure. Each scene starts from a newly opened set of graphs. For a seamless scene transition, performance macros, native devices, samples or routing latency, use the S4. To rehearse a plug-in in isolation, use `Engine` with the audio file in `stage`.
+The sample-free rehearsal reads each scene from the release, opens one libpd instance per occupied USER slot, models the saved stereo eighth-note WAVE for JunctionSix and quarter-note WAVE for KNOT, and mixes the tracks into a stereo 48 kHz WAV. Optional `--bpm 126` supplies a faster simulated clock. At 120 BPM, two bars for each of eight scenes give a 32-second rehearsal. Use `--bars 8` to hear each complete eight-bar synth figure. Each scene starts from a newly opened set of graphs. For a seamless scene transition, performance macros, native devices, samples or routing latency, use the S4. To rehearse a plug-in in isolation, use `Engine` with the audio file in `stage`.
 
 ~~~python
 import os
@@ -72,15 +72,15 @@ RIME="$PLUGINS/RIME-Harp2.torsoplugin/RIME-Harp2.glsl"
 
 # Time, amplitude, energy and the 16 panel values in order
 build/render_shader "$KNOT" build/demo/knot.ppm 4.25 .43 .155 3 44 32 51 63 10 62 68 50 0 50 39 60 21 0 0
-build/render_shader "$DRUMS" build/demo/drums.ppm 2 .47 .145 4 2 7 2 3 1 0 0 0 4 2 6 3 11 0 0
+build/render_shader "$DRUMS" build/demo/drums.ppm 2 .47 .145 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 50
 build/render_shader "$RIME" build/demo/rime.ppm 3.1 .55 .182 50 1 0 18 46 49 34 21 50 8 47 7 34 82 63 66
 
 python3 tools/check_screen.py build/render_shader "$KNOT" --params 3 44 32 51 63 10 62 68 50 0 50 39 60 21 0 0 --vary 2 98
-python3 tools/check_screen.py build/render_shader "$DRUMS" --params 4 2 7 2 3 1 0 0 0 4 2 6 3 11 0 0 --vary 1 15 --clock-knob 16
+python3 tools/check_screen.py build/render_shader "$DRUMS" --params 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 50 --vary 16 100 --static-idle
 python3 tools/check_screen.py build/render_shader "$RIME" --params 50 1 0 18 46 49 34 21 50 8 47 7 34 82 63 66 --vary 3 75
 ~~~
 
-The comparison varies audio, one knob and time independently on KNOT and RIME. JunctionSix keeps the grid still at idle. Its test toggles physical knob 16 and checks for a change in the clock indicator. For a motion preview, render a sequence at successive times with the planned control and audio inputs. A local host without a graphics context can still run the package and Pd tests. Use a machine with an available OpenGL session or test the screen on the S4 when the renderer reports a missing context.
+The comparison varies audio, one knob and time independently on KNOT and RIME. JunctionSix keeps the grid still at idle. Its test sweeps Decay and checks that the envelopes and the grid respond. For a motion preview, render a sequence at successive times with the planned control and audio inputs. A local host without a graphics context can still run the package and Pd tests. Use a machine with an available OpenGL session or test the screen on the S4 when the renderer reports a missing context.
 
 ## Hardware pass
 
@@ -94,7 +94,7 @@ The comparison varies audio, one knob and time independently on KNOT and RIME. J
 | Patch missing in picker | Unpacked folder depth, exact stem and case, metadata’s `main_plugin_file`, and experimental mode after reboot. |
 | Old patch returns on selection | Use CLEAR + triangle while on the loaded USER page, then pick the new patch. |
 | Wrong percentage, jumps or a silent setting | Public declaration, actual saved preset, integer step, control index, and the left/right values. For a dry mix, check the agreed wet/dry direction. |
-| Clock free-runs or resets | Check the Play state, the Clock base of zero, the quarter-note WAVE and the mapping to param16 in every scene. |
+| Timing is off | KNOT needs its quarter-note WAVE on Clock. For JunctionSix, check the stereo eighth-note mapping on Decay in every scene. An unmapped instance starts at 120 BPM. See [sync settings](projects.md#clock-route). |
 | Blank or cropped screen | Compile the shipped shader, confirm its basename, `uv` orientation, aspect ratio and uniform units. |
 | Project hangs or loading is slow | Isolate the smallest known patch with one track. Add the real DSP, screen and scenes separately. Time the load and look for matching project/Pd errors in a locally exported system log. |
 

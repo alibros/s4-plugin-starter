@@ -20,6 +20,8 @@ def main():
     cli.add_argument("--vary", nargs=2, type=float, metavar=("KNOB", "VALUE"), required=True)
     cli.add_argument("--clock-knob", type=int, choices=range(1, 17), metavar="INDEX",
                      help="Test a mapped 0–100 clock pulse instead of idle animation.")
+    cli.add_argument("--static-idle", action="store_true",
+                     help="Check the audio and selected knob on screens that rest when silent.")
     args = cli.parse_args()
     knob, high = args.vary
     if len(args.params) > 16 or knob != int(knob) or not 1 <= knob <= 16:
@@ -33,8 +35,9 @@ def main():
         "audio": (.33, .86, .60, *defaults),
         "knob": (.33, 0, 0, *changed),
     }
-    if args.clock_knob is not None:
+    if args.static_idle or args.clock_knob is not None:
         del inputs["time"]
+    if args.clock_knob is not None:
         pulse = defaults.copy()
         pulse[args.clock_knob - 1] = 100 if pulse[args.clock_knob - 1] < 50 else 0
         inputs["clock"] = (.33, 0, 0, *pulse)

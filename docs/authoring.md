@@ -19,7 +19,7 @@ Use `new instrument DUSK` for KNOT or `new drums SIDING` for JunctionSix. The or
 
 Use the exact same stem and case for the folder, Pd file and shader. The builder takes care of naming these. Keep a stable stem for in-place updates. The stem can contain ASCII letters, digits, underscores and dashes. Both the folder stem and short display name are useful when looking up the device in the picker. [Upstream bundle format](https://github.com/oneslywriter/s4tools/blob/36c076fccbc59dc6df4e5dccbdbd5523718930af/device/user-plugins/README.md)
 
-JunctionSix also includes `voices.pd`. Its generator reads that patch beside `dsp.py` and embeds the voice circuits into the final Pd file. The three examples share [performance.py](../performance.py) for timing and converting indexed controls into milliseconds, percentages and hertz. Keep that helper available when building.
+JunctionSix compiles its voices, kit settings and panel in `dsp.py`. Its `register(patch, params, actions)` overrides the default panel generator. It reads both sides of Decay for [stereo sync](projects.md#clock-route) and a single side for the other controls. KNOT and RIME use [performance.py](../performance.py) for shared timing or control curves. Keep the helper available when building.
 
 ## Audio graph
 
@@ -73,7 +73,7 @@ On load, declare each field as a **list** on `_torso_param`. For example, send `
 ## Transport, clock and MIDI
 
 - Route `[_playhead]` messages with `[r _playhead] → [list trim] → [route playing] → [change]`. The observed state is a list beginning `playing` with 0 or 1. Deduplicate it so repeated Play messages preserve the beat counter. Release envelopes and stop scheduling on Stop.
-- Follow the project clock with a `Clock` control ranging from 0 to 100. See [the shared helper](../performance.py) and [the saved WAVE route](projects.md#clock-route). KNOT and JunctionSix use physical knob 16. Each rising edge triggers one quarter with three further sixteenth notes. The first quarter assumes 120 BPM until a second pulse supplies the actual interval. Stop cancels subdivisions. There is no separate tempo knob.
+- KNOT maps a quarter-note WAVE to Clock. Each rising edge starts four sixteenths. JunctionSix starts immediately on Play and follows a stereo eighth-note WAVE through Decay when mapped. See [the two project routes](projects.md#clock-route). Preserve the matching route when copying a template.
 - Send MIDI on the track’s assigned channel. KNOT plays four voices in Keys mode. While Auto runs, a note changes the root. Check note-off, retriggering and voice stealing. JunctionSix responds to MIDI hits even with the sequencer stopped. Its [guide](../plugins/JunctionSix) lists the notes.
 - For multi-voice or multi-part generation, choose a tonal plan before building a score. Derive bass, lead and answers from the same harmony. Deliberately place rests, pickups and changes of register. Test the actual pitches and notes from the running patch and listen across scene changes.
 

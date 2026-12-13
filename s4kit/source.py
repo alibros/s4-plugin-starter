@@ -117,7 +117,7 @@ class Device:
             module = importlib.util.module_from_spec(module_spec)
             module_spec.loader.exec_module(module)
             patch = Patch()
-            register(patch, self.params, self.actions)
+            getattr(module, "register", register)(patch, self.params, self.actions)
             module.audio(patch)
             audio = patch.render().encode("utf-8")
         metadata = {key: self.spec[key] for key in ("name", "creator", "description")}

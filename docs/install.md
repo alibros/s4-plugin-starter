@@ -16,6 +16,8 @@ python3 tools/transfer.py build/test-disk --fixture --restore build/test-rollbac
 
 ## Install on the S4
 
+**Does your older JunctionSix have a Clock knob?** Back up the original plug-in and projects together. Install the matching new JUNCTION GRID or [translate your own scenes](projects.md#older-drum-scenes). An existing project can sound different if only the plug-in changes.
+
 1. Save your active project on the instrument. Connect a USB data cable and enter **CONFIG → SYSTEM → USB MASS STORAGE → YES**.
 2. Locate the mounted S4 volume. On macOS run `diskutil list external physical` and inspect the mount. Its root contains the instrument’s `PROJECTS` and `SAMPLES`. The macOS tool checks the FAT volume and prints its UUID during preview.
 3. On first use, the experimental USER picker needs the empty root marker **`__torso_experimental_mode__`**. The name has two underscores on each side and no extension. Use `--enable` on the preview and apply commands to set it up. Omit that flag for an ordinary update. [s4tools installation instructions](https://github.com/oneslywriter/s4tools/blob/36c076fccbc59dc6df4e5dccbdbd5523718930af/plugins/README.md#installing)

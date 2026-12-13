@@ -14,10 +14,12 @@ Build your own instruments, effects and four-track projects for the Torso S4. A 
 | --- | --- | --- |
 | [![KNOT’s ribbon of phase traces](docs/images/knot-screen.png)](https://alibros.github.io/s4-switchyard/playtest.html?plugin=KNOT-Orbit3) | [![JunctionSix’s six rhythm lanes](docs/images/junction-screen.png)](https://alibros.github.io/s4-switchyard/playtest.html?plugin=JunctionSix) | [![RIME’s six resonating strings](docs/images/rime-screen.png)](https://alibros.github.io/s4-switchyard/playtest.html?plugin=RIME-Harp2) |
 | **Synth · MATERIAL** | **Drums · MATERIAL** | **Effect · COLOR or SPACE** |
-| Play four voices over MIDI or start *Lilt*, an eight-bar melody. Turn **Fold** to brighten each note. | Set hits, rotation and cycle length across six Euclidean drum parts. Trigger a one-beat **Fill**. | Turn stereo audio into a tuned harp. Press **Hold** to sustain a chord and retune it while it rings. |
+| Play four voices over MIDI or start *Lilt*, an eight-bar melody. Turn **Fold** to brighten each note. | Press Play for six Euclidean drums. Rotate a rhythm, shape the tails with **Decay** or tap **Fill**. | Turn stereo audio into a tuned harp. Press **Hold** to sustain a chord and retune it while it rings. |
 | [Play KNOT](https://alibros.github.io/s4-switchyard/playtest.html?plugin=KNOT-Orbit3) | [Play JunctionSix](https://alibros.github.io/s4-switchyard/playtest.html?plugin=JunctionSix) | [Play RIME](https://alibros.github.io/s4-switchyard/playtest.html?plugin=RIME-Harp2) |
 
 [**JUNCTION GRID**](https://alibros.github.io/s4-switchyard/#project) brings the three examples together in eight scenes at 120 BPM. JunctionSix plays track 1 and KNOT runs through RIME on track 2. Tracks 3 and 4 are free for your sounds. [Edit the project recipe](<projects/JUNCTION GRID.json>)
+
+**Updating JunctionSix?** The faster build replaces Clock with Decay and adds Auto to the hit and rotation controls. Back up the old bundle and projects before replacing them. The new project includes tempo sync. [Moving existing patterns to this version](plugins/JunctionSix#updating-an-older-junctionsix)
 
 ## How it works
 
@@ -44,7 +46,7 @@ The loader expects one `.torsoplugin` folder per device under `PLUGINS`. The pat
 
 **Does Torso support it?** The USER loader is present in S4 OS **2.2.0**, as documented and tested by s4tools. Torso documents USB Mass Storage and firmware updates. USER plug-in authoring is a community-documented experimental feature, with no published support or compatibility promise in the S4 guide or 2.2.0 release notes. A future OS can change the loader. [s4tools hardware findings](https://github.com/oneslywriter/s4tools/blob/36c076fccbc59dc6df4e5dccbdbd5523718930af/plugins/README.md) · [Torso changelog](https://docs.torsoelectronics.com/s4/changelog/)
 
-**Can it break my S4?** These builds have passed desktop checks. Testing on an actual S4 is still pending. The install writes ordinary user files, with no firmware flash step. The risks to plan for are loud or glitchy audio, a project that stalls or crashes, and files overwritten during transfer. Back up your projects, try a known build at low volume and eject the drive before restarting. Experimental mode carries no guarantee of recovery.
+**Can it break my S4?** These builds have passed desktop checks. The new JunctionSix engine loaded faster in an S4 test. Project sync still needs testing on hardware. The install writes ordinary user files, with no firmware flash step. The risks to plan for are loud or glitchy audio, a project that stalls or crashes, and files overwritten during transfer. Back up your projects, try a known build at low volume and eject the drive before restarting. Experimental mode carries no guarantee of recovery.
 
 **How do I undo it?** If USB Mass Storage is available, remove the root marker and restart to turn USER mode off. Restore any files you replaced from your backup. If the S4 will not start normally or expose the drive, use Torso’s recovery guidance. [Disable USER and roll back](docs/install.md#disable-user-mode) · [Torso Recovery Mode](https://docs.torsoelectronics.com/s4/system-management/recovery-mode/)
 
@@ -88,7 +90,7 @@ Choose the example closest to your idea. Each command makes an independent copy 
 | JunctionSix drums | `python3 -m s4kit new drums SIDING --creator "Your name"` |
 | RIME stereo effect | `python3 -m s4kit new effect DRIFT --creator "Your name"` |
 
-For example, after creating DUSK, edit `plugins/DUSK/device.json` for the controls, `dsp.py` for the notes and sound, and `picture.glsl` for the display. JunctionSix also has a `voices.pd` drum synthesis patch. The [authoring guide](docs/authoring.md) explains the panel, clock, raw Pure Data option and file format.
+For example, after creating DUSK, edit `plugins/DUSK/device.json` for the controls, `dsp.py` for the notes and sound, and `picture.glsl` for the display. JunctionSix generates the drum voices and kit settings in `dsp.py`. The [authoring guide](docs/authoring.md) explains the panel, clock, raw Pure Data option and file format.
 
 ~~~sh
 python3 -m s4kit build --plugin DUSK --out build/dusk-1

@@ -22,6 +22,14 @@ def quarter_wave():
     }}
 
 
+def stereo_wave():
+    # Each transition of the eighth-note square is one sixteenth.
+    mod = quarter_wave()
+    mod["wave"]["rate"] = value(8)
+    mod["wave"]["spread"] = value(.5)
+    return mod
+
+
 def stored_controls(items, changes, prefix, count):
     by_label = {item.label: item for item in items}
     for label, val in changes.items():
@@ -43,7 +51,9 @@ def user_slot(slot, device, config, bpm):
     param_by_label = {control.label: control for control in device.params}
     route = {}
     if config.get("clock", False):
-        # New instruments derive their tempo entirely from the mapped WAVE.
+        require(device.stem != "JunctionSix",
+                "JunctionSix now uses stereo_sync. Translate old hit and rotation indices first. See docs/projects.md.")
+        # KNOT derives its tempo from the mapped WAVE.
         # Older patches can still request a Beat input with a saved BPM fallback.
         if "Clock" in param_by_label:
             pulse = param_by_label["Clock"]
@@ -56,6 +66,13 @@ def user_slot(slot, device, config, bpm):
                 f"{device.stem}: {pulse.label} must have numeric range 0..100.")
         params[pulse.label] = 0
         route = {"user": {f"param{pulse.index + 1}": {"3": {"value": 1, "mode": 1}}}}
+    if config.get("stereo_sync"):
+        # Support renamed copies made with "new drums" as well.
+        target = param_by_label.get("Decay")
+        require(not route and slot == "material" and target and target.index == 15
+                and (target.lo, target.hi, target.step) == (0, 100, 2) and not target.states,
+                f"{device.stem}: stereo_sync needs a JunctionSix-style Decay on knob 16.")
+        route = {"user": {"param16": {"3": {"value": .02, "mode": 0}}}}
     user = {
         "plugin_path": f"/data/PLUGINS/{device.stem}.torsoplugin", "array_data": [],
         **stored_controls(device.params, params, "param", 16),
@@ -96,7 +113,9 @@ def build_project(name):
                         f"{stem}: use instruments in MATERIAL and effects in COLOR or SPACE.")
                 track[slot], route = user_slot(slot, device, entry, bpm)
                 if route:
-                    track["modulator4"] = quarter_wave()
+                    mod = stereo_wave() if entry.get("stereo_sync") else quarter_wave()
+                    require(track["modulator4"] in ({}, mod), "Conflicting modulator four assignments.")
+                    track["modulator4"] = mod
                     track["modulator_mappings"][slot] = route
             tracks.append(track)
         scenes[str(index)] = {"tracks": tracks}
